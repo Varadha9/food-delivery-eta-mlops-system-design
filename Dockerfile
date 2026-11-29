@@ -11,10 +11,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
-# Copy application source code and models
+# Copy application source code, static UI, and models
 COPY src/ ./src/
 COPY app/ ./app/
 COPY models/ ./models/
+COPY static/ ./static/
 
 # Security: non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   eta-api:
     build:
@@ -8,7 +6,7 @@ services:
     image: food-delivery-eta:latest
     container_name: eta_prediction_service
     ports:
-      - "${PORT:-8080}:8000"
+      - "8000:8000"
     environment:
       - PYTHONPATH=/app
       - PORT=8000

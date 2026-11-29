@@ -65,3 +65,38 @@ def test_prometheus_metrics_endpoint():
     response = client.get("/metrics")
     assert response.status_code == 200
     assert "eta_requests_total" in response.text
+
+def test_web_ui_root_endpoint():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Food Delivery ETA Predictor" in response.text
+    assert "ORDER FEATURES" in response.text or "Order Features" in response.text
+
+def test_unified_quick_predict_endpoint():
+    payload = {
+        "distance_km": 4.5,
+        "prep_time_p50_min": 18.0,
+        "courier_load": 1,
+        "zone_order_rate": 42.0,
+        "hour_of_day": 19,
+        "day_of_week": 5,
+        "is_rain": 0,
+        "traffic_index": 1.3,
+        "time_since_accept_min": 3.0
+    }
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_delivery_min"] > 0
+    assert data["kpt_min"] > 0
+    assert data["vtt_min"] > 0
+    assert "model_version" in data
+    assert "reference_estimate_min" in data
+
+def test_stats_endpoint():
+    response = client.get("/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert "requests_served" in data
+    assert "models" in data
+    assert "xgboost" in data["models"]
